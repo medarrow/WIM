@@ -1,4 +1,4 @@
-WIM_VERSION = "1.3.9";
+WIM_VERSION = "1.3.10";
 
 WIM_Windows = {};
 WIM_EditBoxInFocus = nil;
@@ -207,6 +207,10 @@ WIM_Data_DEFAULTS = {
 		classColor = true
 	},
 	showTimeStamps = true,
+	timeFormat = "%H:%M",		--[ date() format of the timestamp
+	showDate = true,		--[ put the date in front of messages...
+	dateOnlyOld = true,		--[ ...but only on ones from an earlier day
+	dateFormat = "%m/%d/%y",	--[ date() format of the date
 	showShortcutBar = true,
 	enableAlias = true,
 	enableFilter = true,
@@ -344,6 +348,12 @@ function WIM_Incoming(event)
 		if(WIM_Data.hookWispParse == nil) then WIM_Data.hookWispParse = WIM_Data_DEFAULTS.hookWispParse; end;
 		if(WIM_Data.closeOnSurpriseMe == nil) then WIM_Data.closeOnSurpriseMe = WIM_Data_DEFAULTS.closeOnSurpriseMe; end;
 		if(WIM_Data.closeKeepTyped == nil) then WIM_Data.closeKeepTyped = WIM_Data_DEFAULTS.closeKeepTyped; end;
+		if(WIM_Data.showDate == nil) then WIM_Data.showDate = WIM_Data_DEFAULTS.showDate; end;
+		if(WIM_Data.dateOnlyOld == nil) then WIM_Data.dateOnlyOld = WIM_Data_DEFAULTS.dateOnlyOld; end;
+		--[ a bad format could crash the client inside date(), so anything unexpected is reset
+		if(not WIM_ValidDateFormat(WIM_Data.timeFormat)) then WIM_Data.timeFormat = WIM_Data_DEFAULTS.timeFormat; end;
+		if(not WIM_ValidDateFormat(WIM_Data.dateFormat)) then WIM_Data.dateFormat = WIM_Data_DEFAULTS.dateFormat; end;
+		WIM_Data.showOldDates = nil; --[ replaced by showDate / dateOnlyOld before it was released
 
 		if(WIM_Filters == nil) then
 			WIM_LoadDefaultFilters();
@@ -748,15 +758,15 @@ function WIM_PostMessage(user, msg, ttype, from, raw_msg, hotkeyFix, noPopup)
 		WIM_PlaySoundWisp()
 		WIM_AddToHistory(user, from, raw_msg, false)
 		WIM_RecentListAdd(user)
-		chatBox:AddMessage(WIM_getTimeStamp()..msg, WIM_Data.displayColors.wispIn.r, WIM_Data.displayColors.wispIn.g, WIM_Data.displayColors.wispIn.b)
+		WIM_ChatAdd(user, { kind = "live", stamp = time(), msg = msg, color = "wispIn" })
 	elseif ttype == 2 then
 		WIM_AddToHistory(user, from, raw_msg, true)
 		WIM_RecentListAdd(user)
-		chatBox:AddMessage(WIM_getTimeStamp()..msg, WIM_Data.displayColors.wispOut.r, WIM_Data.displayColors.wispOut.g, WIM_Data.displayColors.wispOut.b)
+		WIM_ChatAdd(user, { kind = "live", stamp = time(), msg = msg, color = "wispOut" })
 	elseif ttype == 3 then
-		chatBox:AddMessage(msg, WIM_Data.displayColors.sysMsg.r, WIM_Data.displayColors.sysMsg.g, WIM_Data.displayColors.sysMsg.b)
+		WIM_ChatAdd(user, { msg = msg, color = "sysMsg" })
 	elseif ttype == 4 then
-		chatBox:AddMessage(msg, WIM_Data.displayColors.errorMsg.r, WIM_Data.displayColors.errorMsg.g, WIM_Data.displayColors.errorMsg.b)
+		WIM_ChatAdd(user, { msg = msg, color = "errorMsg" })
 	end
 	if noPopup then
 		--[ "No Popup" filter: an incoming message stays unread on its tab; one you sent
@@ -894,6 +904,7 @@ function WIM_SlashCommand(msg)
 		WIM_TabsInitSettings();
 		WIM_SetAllWindowProps();
 		WIM_TabFrame_SetProps();
+		WIM_ChatRestampAll();
 	elseif(msg == "profile") then
 		WIM_ProfileToggle();
 	elseif(msg == "clear history") then
@@ -1391,9 +1402,221 @@ function WIM_SetWhoInfo(theUser)
 	end
 end
 
-function WIM_getTimeStamp()
+--[ Timestamp / date formats are passed to date(), which hands them to the C library: an
+--[ unknown "%" code there can crash the game client, so only these codes are accepted
+--[ ("%#x" - no leading zeros - is allowed for each of them except "%%").
+--[ WIM's own "%h" (hour 01-12, the partner of "%H") is turned into the C library's "%I".
+WIM_DateCodes = {
+	a = "a", A = "A", b = "b", B = "B", c = "c", d = "d", H = "H", h = "I", I = "I", j = "j",
+	m = "m", M = "M", p = "p", S = "S", U = "U", w = "w", W = "W", x = "x", X = "X",
+	y = "y", Y = "Y", Z = "Z",
+};
+WIM_DateFormatCache = {}; --[ [format] = what date() gets, or false when the format is invalid
+
+--[ the format date() should be called with, or nil when it can't be used
+function WIM_DateFormatC(fmt)
+	if(type(fmt) ~= "string") then
+		return nil;
+	end
+	local cached = WIM_DateFormatCache[fmt];
+	if(cached ~= nil) then
+		return cached or nil;
+	end
+
+	local out = nil;
+	if(fmt ~= "" and string.len(fmt) <= 40 and not string.find(fmt, "|", 1, true)) then --[ "|" would be read as a chat colour / link code
+		local parts = {};
+		local i, n = 1, string.len(fmt);
+		while(i <= n) do
+			local ch = string.sub(fmt, i, i);
+			if(ch == "%") then
+				local c = string.sub(fmt, i + 1, i + 1);
+				local flag = "";
+				if(c == "%") then
+					tinsert(parts, "%%");
+					i = i + 2;
+				else
+					if(c == "#") then
+						flag = "#";
+						i = i + 1;
+						c = string.sub(fmt, i + 1, i + 1);
+					end
+					if(not WIM_DateCodes[c]) then
+						parts = nil;
+						break;
+					end
+					tinsert(parts, "%"..flag..WIM_DateCodes[c]);
+					i = i + 2;
+				end
+			else
+				tinsert(parts, ch);
+				i = i + 1;
+			end
+		end
+		if(parts) then
+			out = table.concat(parts);
+		else
+			out = nil;
+		end
+	end
+	WIM_DateFormatCache[fmt] = out or false;
+	return out;
+end
+
+function WIM_ValidDateFormat(fmt)
+	return WIM_DateFormatC(fmt) ~= nil;
+end
+
+--[ date() with a WIM format (stamp: a time() value, or nil for now)
+function WIM_Date(fmt, stamp)
+	local c = WIM_DateFormatC(fmt) or "%H:%M";
+	if(stamp) then
+		return date(c, stamp);
+	end
+	return date(c);
+end
+
+--[ "date time" text for a message sent/received at "stamp" (a time() value), following the
+--[ Display options; nil when neither is shown
+function WIM_FormatStamp(stamp)
+	local text = nil;
+	if(WIM_Data.showDate and not (WIM_Data.dateOnlyOld and date("%Y%m%d", stamp) == date("%Y%m%d"))) then
+		text = WIM_Date(WIM_Data.dateFormat, stamp);
+	end
 	if(WIM_Data.showTimeStamps) then
-		return "|cff"..WIM_RGBtoHex(WIM_Data.displayColors.sysMsg.r, WIM_Data.displayColors.sysMsg.g, WIM_Data.displayColors.sysMsg.b)..date("%H:%M").."|r ";
+		if(text) then
+			text = text.." "..WIM_Date(WIM_Data.timeFormat, stamp);
+		else
+			text = WIM_Date(WIM_Data.timeFormat, stamp);
+		end
+	end
+	return text;
+end
+
+--[ Conversation lines
+--[ A ScrollingMessageFrame can't change a line once added, so each conversation keeps its last
+--[ lines (as many as the frame holds) with the time they were sent/received. When the
+--[ timestamp / date options change, the visible conversation is rewritten straight away and
+--[ the others the next time they are shown, so only one window is redrawn at a time. The same
+--[ happens after midnight while "Only previous days" is on, so yesterday's messages gain a date.
+--[ line = { msg = text, color = colour key, kind = "live" | "hist" | nil, stamp = time() value,
+--[          time / date = stored text of an old history entry that has no stamp }
+WIM_CHAT_LINES = 128; --[ = maxLines of the conversation's ScrollingMessageFrame
+
+function WIM_ChatLineColor(key)
+	if(key == "histIn") then
+		return WIM_Data.historySettings.colorIn;
+	elseif(key == "histOut") then
+		return WIM_Data.historySettings.colorOut;
+	end
+	return WIM_Data.displayColors[key] or WIM_Data.displayColors.sysMsg;
+end
+
+function WIM_ChatLineText(line)
+	local stamp = nil;
+	if(line.kind == "live") then
+		stamp = WIM_FormatStamp(line.stamp);
+		if(stamp) then
+			return "|cff"..WIM_RGBtoHex(WIM_Data.displayColors.sysMsg.r, WIM_Data.displayColors.sysMsg.g, WIM_Data.displayColors.sysMsg.b)..stamp.."|r "..line.msg;
+		end
+	elseif(line.kind == "hist") then
+		if(line.stamp) then
+			stamp = WIM_FormatStamp(line.stamp);
+		else
+			--[ (no time() value saved: fall back to the stored text)
+			if(WIM_Data.showTimeStamps) then
+				stamp = line.time;
+			end
+			if(WIM_Data.showDate and line.date and not (WIM_Data.dateOnlyOld and line.date == date("%m/%d/%y"))) then
+				if(stamp) then stamp = line.date.." "..stamp; else stamp = line.date; end
+			end
+		end
+		if(stamp) then
+			return stamp.." "..line.msg;
+		end
+	end
+	return line.msg;
+end
+
+--[ notice a new day: with "Only previous days" on, existing stamps then need a date
+local function WIM_ChatCheckDay(info)
+	local today = date("%Y%m%d");
+	if(info.stampDay ~= today) then
+		if(info.stampDay and WIM_Data.showDate and WIM_Data.dateOnlyOld) then
+			info.stampDirty = true;
+		end
+		info.stampDay = today;
+	end
+end
+
+function WIM_ChatAdd(user, line)
+	local info = WIM_Windows[user];
+	local box = getglobal(info.frame.."ScrollingMessageFrame");
+	local lines = info.lines;
+	if(not lines) then
+		lines = {};
+		info.lines = lines;
+	end
+	WIM_ChatCheckDay(info);
+	if(info.stampDirty and box:IsVisible()) then
+		WIM_ChatRestamp(user);
+	end
+	tinsert(lines, line);
+	if(table.getn(lines) > WIM_CHAT_LINES) then
+		table.remove(lines, 1);
+	end
+	local c = WIM_ChatLineColor(line.color);
+	box:AddMessage(WIM_ChatLineText(line), c.r, c.g, c.b);
+end
+
+--[ rewrite a conversation with the current timestamp / date settings
+function WIM_ChatRestamp(user)
+	local info = WIM_Windows[user];
+	if(not info) then
+		return;
+	end
+	info.stampDirty = nil;
+	info.stampDay = date("%Y%m%d");
+	local lines = info.lines;
+	if(not lines) then
+		return;
+	end
+	local box = getglobal(info.frame.."ScrollingMessageFrame");
+	box:Clear();
+	for i = 1, table.getn(lines) do
+		local c = WIM_ChatLineColor(lines[i].color);
+		box:AddMessage(WIM_ChatLineText(lines[i]), c.r, c.g, c.b);
+	end
+	WIM_UpdateScrollBars(box);
+end
+
+--[ the timestamp / date settings changed
+function WIM_ChatRestampAll()
+	for user, info in pairs(WIM_Windows) do
+		if(getglobal(info.frame):IsVisible()) then
+			WIM_ChatRestamp(user);
+		else
+			info.stampDirty = true;
+		end
+	end
+end
+
+--[ a conversation is being shown: catch up if the settings or the day changed meanwhile
+function WIM_ChatOnShow(user)
+	local info = WIM_Windows[user];
+	if(not info) then
+		return;
+	end
+	WIM_ChatCheckDay(info);
+	if(info.stampDirty) then
+		WIM_ChatRestamp(user);
+	end
+end
+
+function WIM_getTimeStamp()
+	local text = WIM_FormatStamp(time());
+	if(text) then
+		return "|cff"..WIM_RGBtoHex(WIM_Data.displayColors.sysMsg.r, WIM_Data.displayColors.sysMsg.g, WIM_Data.displayColors.sysMsg.b)..text.."|r ";
 	else
 		return "";
 	end
@@ -1571,22 +1794,19 @@ end
 function WIM_DisplayHistory(theUser)
 	if(WIM_History[theUser] and WIM_Data.enableHistory and WIM_Data.historySettings.popWin.enabled) then
 		table.sort(WIM_History[theUser], WIM_SortHistory);
-		for i=table.getn(WIM_History[theUser])-WIM_Data.historySettings.popWin.count-1, table.getn(WIM_History[theUser]) do 
-			if(WIM_History[theUser][i]) then
+		for i=table.getn(WIM_History[theUser])-WIM_Data.historySettings.popWin.count-1, table.getn(WIM_History[theUser]) do
+			local entry = WIM_History[theUser][i];
+			if(entry and (entry.type == 1 or entry.type == 2)) then
 				-- Include <GM> tag if sender was GM
-				local displayName = WIM_GetAlias(WIM_History[theUser][i].from, true);
-				if WIM_History[theUser][i].isGM then
+				local displayName = WIM_GetAlias(entry.from, true);
+				if entry.isGM then
 					displayName = "<GM>"..displayName;
 				end
-				msg = "|Hplayer:"..WIM_History[theUser][i].from.."|h["..displayName.."]|h: "..WIM_History[theUser][i].msg;
-				if(WIM_Data.showTimeStamps) then
-					msg = WIM_History[theUser][i].time.." "..msg;
-				end
-				if(WIM_History[theUser][i].type == 1) then
-					getglobal("WIM_msgFrame"..theUser.."ScrollingMessageFrame"):AddMessage(msg, WIM_Data.historySettings.colorIn.r, WIM_Data.historySettings.colorIn.g, WIM_Data.historySettings.colorIn.b);
-				elseif(WIM_History[theUser][i].type == 2) then
-					getglobal("WIM_msgFrame"..theUser.."ScrollingMessageFrame"):AddMessage(msg, WIM_Data.historySettings.colorOut.r, WIM_Data.historySettings.colorOut.g, WIM_Data.historySettings.colorOut.b);
-				end
+				msg = "|Hplayer:"..entry.from.."|h["..displayName.."]|h: "..entry.msg;
+				local color = "histIn";
+				if(entry.type == 2) then color = "histOut"; end
+				--[ the date / time in front is added (and redone) by WIM_ChatLineText
+				WIM_ChatAdd(theUser, { kind = "hist", stamp = entry.stamp, time = entry.time, date = entry.date, msg = msg, color = color });
 			end
 		end
 	end

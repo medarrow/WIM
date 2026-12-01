@@ -48,6 +48,9 @@ function WIM_Options_OnShow()
 		tRGB = WIM_Data.displayColors.webAddress;
 		WIM_Options_UpdateSwatchColor(tRGB.r, tRGB.g, tRGB.b);
 		WIM_OptionsDisplayShowTimeStamps:SetChecked(WIM_Data.showTimeStamps);
+		WIM_OptionsDisplayShowDate:SetChecked(WIM_Data.showDate);
+		WIM_OptionsDisplayShowDateOnlyOld:SetChecked(WIM_Data.dateOnlyOld);
+		WIM_Options_ShowDateUpdateEnabled();
 		WIM_OptionsDisplayShowShortcutBar:SetChecked(WIM_Data.showShortcutBar);
 		--[Character Info
 		WIM_OptionsDisplayShowCharacterInfo:SetChecked(WIM_Data.characterInfo.show);
@@ -318,18 +321,29 @@ function WIM_Options_TabsSkinForPfUI()
 				api.SkinCheckbox(actions[i]);
 			end
 		end
-		-- same as pfUI does for the other General checkboxes, which sit in a scroll frame
-		local general = { WIM_OptionsTabbedFrameGeneralCloseSurpriseMe, WIM_OptionsTabbedFrameGeneralCloseKeepTyped };
-		for i = 1, 2 do
-			local f = general[i];
+		-- checkboxes inside a scroll frame: same as pfUI does for the General ones (its skin
+		-- frame becomes the checkbox's parent, otherwise the scroll frame breaks the layering).
+		-- The Display options now scroll too, so their older checkboxes get the same fix.
+		local scrolled = {
+			WIM_OptionsTabbedFrameGeneralCloseSurpriseMe, WIM_OptionsTabbedFrameGeneralCloseKeepTyped,
+			WIM_OptionsDisplayShowShortcutBar, WIM_OptionsDisplayShowTimeStamps,
+			WIM_OptionsDisplayShowDate, WIM_OptionsDisplayShowDateOnlyOld,
+			WIM_OptionsDisplayShowCharacterInfo, WIM_OptionsDisplayShowCharacterInfoClassIcon,
+			WIM_OptionsDisplayShowCharacterInfoClassColor, WIM_OptionsDisplayShowCharacterInfoDetails,
+		};
+		for i = 1, table.getn(scrolled) do
+			local f = scrolled[i];
 			if(not f.backdrop) then
 				api.SkinCheckbox(f);
-				if(f.backdrop and f:GetParent() ~= f.backdrop) then
-					f.backdrop:SetParent(f:GetParent());
-					f:SetParent(f.backdrop);
-				end
+			end
+			if(f.backdrop and f:GetParent() ~= f.backdrop) then
+				f.backdrop:SetParent(f:GetParent());
+				f:SetParent(f.backdrop);
 			end
 		end
+	end
+	if(api.SkinScrollbar) then
+		api.SkinScrollbar(WIM_OptionsDisplayScrollScrollBar);
 	end
 
 	if(WIM_OptionsOptionTab5.backdrop) then
@@ -650,6 +664,174 @@ function WIM_Options_ShowTimeStampsClicked()
 	else
 		WIM_Data.showTimeStamps = false;
 	end
+	WIM_ChatRestampAll();
+end
+
+function WIM_Options_ShowDateClicked()
+	WIM_Data.showDate = WIM_OptionsDisplayShowDate:GetChecked() and true or false;
+	WIM_Options_ShowDateUpdateEnabled();
+	WIM_ChatRestampAll();
+end
+
+function WIM_Options_DateOnlyOldClicked()
+	WIM_Data.dateOnlyOld = WIM_OptionsDisplayShowDateOnlyOld:GetChecked() and true or false;
+	WIM_ChatRestampAll();
+end
+
+-- "Only previous days" only means something while dates are shown
+function WIM_Options_ShowDateUpdateEnabled()
+	if(WIM_OptionsDisplayShowDate:GetChecked()) then
+		WIM_OptionsDisplayShowDateOnlyOld:Enable();
+	else
+		WIM_OptionsDisplayShowDateOnlyOld:Disable();
+	end
+end
+
+-- Date / timestamp format dialog (the gear buttons next to "Show timestamps" / "Show date").
+-- Built the first time it is opened.
+WIM_Options_FormatKeys = { time = "timeFormat", date = "dateFormat" };
+
+function WIM_Options_FormatDialog_Create()
+	local f = CreateFrame("Frame", "WIM_Options_FormatWindow", UIParent);
+	f:SetWidth(340);
+	f:SetHeight(225);
+	f:SetPoint("CENTER", WIM_Options, "CENTER", 0, 0);
+	f:SetFrameStrata("TOOLTIP"); -- same as the filter / alias dialogs, whose edit boxes show their cursor
+	f:EnableMouse(true);
+	f:SetBackdrop({
+		bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+		tile = true, tileSize = 32, edgeSize = 32,
+		insets = { left = 11, right = 12, top = 12, bottom = 11 },
+	});
+	f:Hide();
+	tinsert(UISpecialFrames, "WIM_Options_FormatWindow"); -- Escape closes it
+
+	local title = f:CreateFontString("WIM_Options_FormatWindowTitle", "ARTWORK", "GameFontNormal");
+	title:SetPoint("TOP", f, "TOP", 0, -18);
+
+	local input = CreateFrame("EditBox", "WIM_Options_FormatWindowInput", f, "InputBoxTemplate");
+	input:SetWidth(190);
+	input:SetHeight(20);
+	input:SetPoint("TOPLEFT", f, "TOPLEFT", 30, -45);
+	input:SetAutoFocus(false);
+	input:SetMaxLetters(40);
+	input:SetScript("OnTextChanged", WIM_Options_FormatDialog_Preview);
+	input:SetScript("OnEnterPressed", WIM_Options_FormatDialog_Accept);
+	input:SetScript("OnEscapePressed", function() WIM_Options_FormatWindow:Hide(); end);
+	-- the template selects everything on focus, so the first key typed would replace the format
+	input:SetScript("OnEditFocusGained", nil);
+
+	local default = CreateFrame("Button", "WIM_Options_FormatWindowDefault", f, "UIPanelButtonTemplate");
+	default:SetWidth(80);
+	default:SetHeight(22);
+	default:SetPoint("LEFT", input, "RIGHT", 10, 0);
+	default:SetText(WIM_L_FORMATDEFAULT);
+	default:SetScript("OnClick", function()
+		local key = WIM_Options_FormatKeys[WIM_Options_FormatWindow.kind];
+		WIM_Options_FormatWindowInput:SetText(WIM_Data_DEFAULTS[key]);
+	end);
+
+	local preview = f:CreateFontString("WIM_Options_FormatWindowPreview", "ARTWORK", "GameFontHighlight");
+	preview:SetPoint("TOPLEFT", f, "TOPLEFT", 25, -75);
+	preview:SetJustifyH("LEFT");
+
+	local help = f:CreateFontString("WIM_Options_FormatWindowHelp", "ARTWORK", "GameFontHighlightSmall");
+	help:SetPoint("TOPLEFT", f, "TOPLEFT", 25, -98);
+	help:SetWidth(290);
+	help:SetJustifyH("LEFT");
+	help:SetText(WIM_L_FORMATHELP);
+
+	local cancel = CreateFrame("Button", "WIM_Options_FormatWindowCancel", f, "UIPanelButtonTemplate");
+	cancel:SetWidth(85);
+	cancel:SetHeight(24);
+	cancel:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -22, 16);
+	cancel:SetText(WIM_L_CANCEL);
+	cancel:SetScript("OnClick", function() WIM_Options_FormatWindow:Hide(); end);
+
+	local ok = CreateFrame("Button", "WIM_Options_FormatWindowOK", f, "UIPanelButtonTemplate");
+	ok:SetWidth(85);
+	ok:SetHeight(24);
+	ok:SetPoint("RIGHT", cancel, "LEFT", -5, 0);
+	ok:SetText(WIM_L_OK);
+	ok:SetScript("OnClick", WIM_Options_FormatDialog_Accept);
+
+	-- dim the options behind it, like the filter / alias dialogs do
+	f:SetScript("OnShow", function()
+		WIM_Options:SetAlpha(.35);
+		WIM_Options:EnableMouse(false);
+		PlaySound("igMainMenuOpen");
+	end);
+	f:SetScript("OnHide", function()
+		WIM_Options:SetAlpha(1);
+		WIM_Options:EnableMouse(true);
+		PlaySound("igMainMenuClose");
+	end);
+
+	-- match pfUI when it has skinned the options window
+	local api = pfUI and pfUI.api;
+	if(type(api) == "table" and WIM_Options.backdrop and api.CreateBackdrop) then
+		f:SetBackdrop(nil);
+		api.CreateBackdrop(f, nil, nil, .8);
+		if(api.CreateBackdropShadow) then api.CreateBackdropShadow(f); end
+		-- Only hide the input box template's border art. pfUI's StripTextures would also blank
+		-- the edit box's own textures - its text cursor and selection highlight - so neither
+		-- showed. The "legacy" backdrop sits on the edit box itself, as pfUI does for its own.
+		local parts = { "Left", "Middle", "Right" };
+		for i = 1, 3 do
+			local t = getglobal("WIM_Options_FormatWindowInput"..parts[i]);
+			if(t) then t:Hide(); end
+		end
+		api.CreateBackdrop(input, nil, true);
+		input:SetTextInsets(5, 5, 0, 0);
+		if(api.SkinButton) then
+			api.SkinButton(default);
+			api.SkinButton(ok);
+			api.SkinButton(cancel);
+		end
+	end
+	return f;
+end
+
+-- kind: "time" or "date"
+function WIM_Options_FormatDialog_Open(kind)
+	local f = WIM_Options_FormatWindow or WIM_Options_FormatDialog_Create();
+	f.kind = kind;
+	if(kind == "date") then
+		WIM_Options_FormatWindowTitle:SetText(WIM_L_DATEFORMATTITLE);
+	else
+		WIM_Options_FormatWindowTitle:SetText(WIM_L_TIMEFORMATTITLE);
+	end
+	f:Show();
+	local text = WIM_Data[WIM_Options_FormatKeys[kind]];
+	WIM_Options_FormatWindowInput:SetText(text);
+	WIM_Options_FormatWindowInput:SetFocus();
+	-- cursor at the end, nothing selected
+	WIM_Options_FormatWindowInput:HighlightText(0, 0);
+	WIM_Options_FormatWindowInput:SetCursorPosition(string.len(text));
+	WIM_Options_FormatDialog_Preview();
+end
+
+-- show what the format looks like right now, or why it can't be used
+function WIM_Options_FormatDialog_Preview()
+	local text = WIM_Options_FormatWindowInput:GetText();
+	if(WIM_ValidDateFormat(text)) then
+		WIM_Options_FormatWindowPreview:SetText(WIM_L_FORMATPREVIEW.." |cffffffff"..WIM_Date(text).."|r");
+		WIM_Options_FormatWindowOK:Enable();
+	else
+		WIM_Options_FormatWindowPreview:SetText("|cffff4040"..WIM_L_FORMATINVALID.."|r");
+		WIM_Options_FormatWindowOK:Disable();
+	end
+end
+
+function WIM_Options_FormatDialog_Accept()
+	local text = WIM_Options_FormatWindowInput:GetText();
+	if(not WIM_ValidDateFormat(text)) then
+		return; -- (OK is disabled meanwhile; this catches Enter)
+	end
+	WIM_Data[WIM_Options_FormatKeys[WIM_Options_FormatWindow.kind]] = text;
+	WIM_ChatRestampAll();
+	WIM_Options_FormatWindow:Hide();
 end
 
 function WIM_Options_EnableWIMClicked()

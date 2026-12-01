@@ -92,6 +92,15 @@ function WIM_HistoryViewFiltersScrollBar_Update()
 end
 
 
+-- time of a history entry in the timestamp format from the Display options
+-- (the viewer already groups messages under a date heading)
+function WIM_HistoryView_Time(entry)
+	if(entry.stamp) then
+		return WIM_Date(WIM_Data.timeFormat, entry.stamp);
+	end
+	return entry.time;
+end
+
 function WIM_HistoryView_ShowMessages()
 	local tStamp = "";
 	local tFrom = "";
@@ -109,7 +118,7 @@ function WIM_HistoryView_ShowMessages()
 						WIM_HistoryFrameMessageListScrollingMessageFrame:AddMessage("|cffffffff["..prevDate.."]|r");
 					end
 				end
-				tStamp = "|cff"..WIM_RGBtoHex(WIM_Data.displayColors.sysMsg.r, WIM_Data.displayColors.sysMsg.g, WIM_Data.displayColors.sysMsg.b)..WIM_History[WIM_HistoryView_Name_Selected][i].time.."|r ";
+				tStamp = "|cff"..WIM_RGBtoHex(WIM_Data.displayColors.sysMsg.r, WIM_Data.displayColors.sysMsg.g, WIM_Data.displayColors.sysMsg.b)..WIM_HistoryView_Time(WIM_History[WIM_HistoryView_Name_Selected][i]).."|r ";
 				tFrom = "[|Hplayer:"..WIM_History[WIM_HistoryView_Name_Selected][i].from.."|h"..WIM_GetAlias(WIM_History[WIM_HistoryView_Name_Selected][i].from, true).."|h]: ";
 				tMsg = tStamp..tFrom..WIM_History[WIM_HistoryView_Name_Selected][i].msg;
 				if(WIM_History[WIM_HistoryView_Name_Selected][i].type == 1) then

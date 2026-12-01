@@ -287,6 +287,7 @@ function WIM_MsgFrame_OnShow()
 	WIM_Windows[user].newMSG = false;
 	WIM_Windows[user].is_visible = true;
 	WIM_LoadShortcutFrame(f);
+	WIM_ChatOnShow(user); -- redo timestamps if their settings (or the day) changed while hidden
 
 	if(prof) then t = WIM_ProfileNow(); end
 	WIM_WindowOnShow();

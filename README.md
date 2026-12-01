@@ -6,6 +6,12 @@ Gives whispers an instant-messenger feel on the 1.12 (vanilla) client. This vers
 
 ## What's new
 
+**1.3.10**
+- **Show date.** (`/wim` -> Display Options): the date in front of messages, with **Only previous days.** so only older messages get it. Both on by default. The Display Options panel now scrolls to fit them.
+- Gear buttons next to "Show timestamps." and "Show date." set the format, with a live preview, a list of codes and a Default button. `%h` is the hour 01-12. See [Timestamps and dates](#timestamps-and-dates).
+- Changing these options redoes the timestamps of conversations that are already open, and after midnight yesterday's messages in an open conversation get their date.
+- The history viewer uses the timestamp format.
+
 **1.3.9**
 - Auto-close: a conversation can close itself after [SurpriseMe](https://github.com/cinos03/SurpriseMe-1.12) sends its invite reply (`/wim` -> General), or when a whisper you send matches a filter set to **Close**. Chats you have typed in are kept open by default. See [Auto-closing conversations](#auto-closing-conversations).
 - New filter action **No Popup**: matching whispers are shown in their conversation but never open the window or switch tabs. See [Filter actions](#filter-actions).
@@ -74,6 +80,19 @@ Changes apply live.
 
 Settings are saved in `WIM_Data.tabs`; missing values are filled in automatically, so existing saved variables keep working.
 
+## Timestamps and dates
+
+Set in `/wim` -> Display Options (this panel now scrolls):
+
+- **Show timestamps.** The time in front of each message.
+- **Show date.** The date in front of each message, before the time (on by default).
+  - **Only previous days.** Only messages that weren't sent or received today get the date (on by default). In practice that's the history a conversation window shows when it opens (`/wim` -> History -> "Show history in message"); today's messages keep just the time.
+- The **gear** next to "Show timestamps." and "Show date." sets the format, using `date()` codes such as `%H:%M` (default time) or `%m/%d/%y` (default date). The dialog shows a live preview, lists the common codes, and has a Default button. `%H` is the hour 00-23 and `%h` the hour 01-12 (with `%p` for AM/PM). Add `#` to drop leading zeros, for example `%#d` or `%#h:%M %p`. Formats with an unknown `%` code are refused, because the game client can crash on them.
+
+The timestamp format is also used in the history viewer (`/wim history`), which already groups messages under a date heading.
+
+Changing any of these also redoes the timestamps of conversations that are already open: the one on screen straight away, the others when you next switch to them, so only one window is redrawn at a time. After midnight, with "Only previous days" on, yesterday's messages in an open conversation get their date the same way. (A conversation remembers its last 128 lines, as many as its window holds.)
+
 ## Auto-closing conversations
 
 Handy on raid nights, when every "inv" whisper opens a tab. A whisper **you send** can close its conversation:
@@ -127,7 +146,7 @@ pfUI skins WIM's windows but only knows the option pages of the original WIM. Wh
 From the repository root:
 
 ```bash
-git archive --format=zip --prefix=WIM/ -o dist/WIM-1.3.9.zip HEAD
+git archive --format=zip --prefix=WIM/ -o dist/WIM-1.3.10.zip HEAD
 ```
 
 The zip contains a single `WIM` folder ready to extract into `Interface\AddOns`.

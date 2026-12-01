@@ -343,7 +343,7 @@
 
 	<Frame name="WIM_Options" movable="true" alpha="1" enableMouse="true" toplevel="true" frameStrata="DIALOG" parent="UIParent" hidden="true"  clampedToScreen="true">
 		<Size>
-			<AbsDimension x="600" y="580" />
+			<AbsDimension x="627" y="580" />
 		</Size>
 		<Anchors>
 			<Anchor point="CENTER" relativeTo="UIParent">
@@ -455,7 +455,7 @@
 			<!-- Display Settings Frame -->
 			<Frame name="$parentDisplay" inherits="WIM_Options_PanelTemplate">
 				<Size>
-					<AbsDimension x="193" y="530" />
+					<AbsDimension x="220" y="530" />
 				</Size>
 				<Anchors>
 					<Anchor point="RIGHT">
@@ -473,7 +473,7 @@
 					<!-- Title Frame -->
 					<Frame name="$parentCaption" inherits="WIM_Options_TitlePanelTemplate">
 						<Size>
-							<AbsDimension x="193" y="30" />
+							<AbsDimension x="220" y="30" />
 						</Size>
 						<Anchors>
 							<Anchor point="TOPLEFT">
@@ -508,560 +508,759 @@
 					</Frame>
 					<!-- End Title Frame -->
 					<!-- Color Swatches -->
-					<Frame name="$parentIncomingWisp" inherits="WIM_Options_PickColorTemplate">
+					<!-- scrolls, so options can be added without running out of room -->
+					<ScrollFrame name="WIM_OptionsDisplayScroll" inherits="UIPanelScrollFrameTemplate">
 						<Anchors>
 							<Anchor point="TOPLEFT">
 								<Offset>
-									<AbsDimension x="15" y="-40" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_INCOMWHISP">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-					</Frame>
-					<Frame name="$parentOutgoingWisp" inherits="WIM_Options_PickColorTemplate">
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentIncomingWisp" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="-3" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_OUTGOMWHISP">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-					</Frame>
-					<Frame name="$parentSystemMessage" inherits="WIM_Options_PickColorTemplate">
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentOutgoingWisp" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="-15" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SYSMESS">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-					</Frame>
-					<Frame name="$parentErrorMessage" inherits="WIM_Options_PickColorTemplate">
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentSystemMessage" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="-3" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_ERRORMESS">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-					</Frame>
-					<Frame name="$parentWebAddress" inherits="WIM_Options_PickColorTemplate">
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentErrorMessage" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="-15" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_WEBADDRESSLINK">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-					</Frame>
-					<!-- End Color Swatches -->
-					<CheckButton name="$parentShowShortcutBar">
-						<Size>
-							<AbsDimension x="25" y="25" />
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentWebAddress" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="-3" y="-20" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
-						<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
-						<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
-						<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWSHORTCUTBAR">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-						<Scripts>
-							<OnClick>
-								if ( this:GetChecked() ) then
-									PlaySound("igMainMenuOptionCheckBoxOff");
-								else
-									PlaySound("igMainMenuOptionCheckBoxOn");
-								end
-								WIM_Options_ShowShortcutBarClicked();
-							</OnClick>
-							<OnEnter>
-								GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
-								GameTooltip:SetText(WIM_L_THISSETLIMIT);
-							</OnEnter>
-							<OnLeave>
-								GameTooltip:Hide();
-							</OnLeave>
-						</Scripts>
-					</CheckButton>
-					<CheckButton name="$parentShowTimeStamps">
-						<Size>
-							<AbsDimension x="25" y="25" />
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentShowShortcutBar" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="0" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
-						<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
-						<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
-						<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWTIMESTAMPS">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-						<Scripts>
-							<OnClick>
-								if ( this:GetChecked() ) then
-									PlaySound("igMainMenuOptionCheckBoxOff");
-								else
-									PlaySound("igMainMenuOptionCheckBoxOn");
-								end
-								WIM_Options_ShowTimeStampsClicked();
-							</OnClick>
-						</Scripts>
-					</CheckButton>
-					<CheckButton name="$parentShowCharacterInfo">
-						<Size>
-							<AbsDimension x="25" y="25" />
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentShowTimeStamps" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="0" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
-						<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
-						<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
-						<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWCHARINFO">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-						<Scripts>
-							<OnClick>
-								if ( this:GetChecked() ) then
-									PlaySound("igMainMenuOptionCheckBoxOff");
-								else
-									PlaySound("igMainMenuOptionCheckBoxOn");
-								end
-								WIM_Options_CharacerInfoClicked();
-							</OnClick>
-							<OnEnter>
-								GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
-								GameTooltip:SetText(WIM_L_CHANGESWILLBEMADE);
-							</OnEnter>
-							<OnLeave>
-								GameTooltip:Hide();
-							</OnLeave>
-						</Scripts>
-					</CheckButton>
-					<CheckButton name="$parentShowCharacterInfoClassIcon">
-						<Size>
-							<AbsDimension x="25" y="25" />
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentShowCharacterInfo" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="25" y="0" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
-						<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
-						<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
-						<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
-						<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_CLASSICONS">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-						<Scripts>
-							<OnClick>
-								if ( this:GetChecked() ) then
-									PlaySound("igMainMenuOptionCheckBoxOff");
-								else
-									PlaySound("igMainMenuOptionCheckBoxOn");
-								end
-								WIM_Options_CharacerInfoClassIconClicked();
-							</OnClick>
-							<OnEnter>
-								GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
-								GameTooltip:SetText(WIM_L_CHANGESWILLBEMADENEWMESS);
-							</OnEnter>
-							<OnLeave>
-								GameTooltip:Hide();
-							</OnLeave>
-						</Scripts>
-					</CheckButton>					
-					<CheckButton name="$parentShowCharacterInfoClassColor">
-						<Size>
-							<AbsDimension x="25" y="25" />
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentShowCharacterInfoClassIcon" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="0" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
-						<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
-						<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
-						<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
-						<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_CLASSCOLORS">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-						<Scripts>
-							<OnClick>
-								if ( this:GetChecked() ) then
-									PlaySound("igMainMenuOptionCheckBoxOff");
-								else
-									PlaySound("igMainMenuOptionCheckBoxOn");
-								end
-								WIM_Options_CharacerInfoClassColorClicked();
-							</OnClick>
-							<OnEnter>
-								GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
-								GameTooltip:SetText(WIM_L_CHANGESWILLBEMADENEWMESS);
-							</OnEnter>
-							<OnLeave>
-								GameTooltip:Hide();
-							</OnLeave>
-						</Scripts>
-					</CheckButton>
-					<CheckButton name="$parentShowCharacterInfoDetails">
-						<Size>
-							<AbsDimension x="25" y="25" />
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentShowCharacterInfoClassColor" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="0" y="0" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
-						<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
-						<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
-						<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
-						<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
-						<Layers>
-							<Layer level="OVERLAY">
-								<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_CHARDETAILS">
-									<Anchors>
-										<Anchor point="LEFT">
-											<Offset>
-												<AbsDimension x="30" y="1" />
-											</Offset>
-										</Anchor>
-									</Anchors>
-									<FontHeight>
-										<AbsValue val="12" />
-									</FontHeight>
-									<Color r="1" g="0.8196079" b="0" />
-									<Shadow>
-										<Color r="0" g="0" b="0" />
-										<Offset>
-											<AbsDimension x="1" y="-1" />
-										</Offset>
-									</Shadow>
-								</FontString>
-							</Layer>
-						</Layers>
-						<Scripts>
-							<OnClick>
-								if ( this:GetChecked() ) then
-									PlaySound("igMainMenuOptionCheckBoxOff");
-								else
-									PlaySound("igMainMenuOptionCheckBoxOn");
-								end
-								WIM_Options_CharacerInfoDetailsClicked();
-							</OnClick>
-							<OnEnter>
-								GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
-								GameTooltip:SetText(WIM_L_CHANGESWILLBEMADENEWMESS);
-							</OnEnter>
-							<OnLeave>
-								GameTooltip:Hide();
-							</OnLeave>
-						</Scripts>
-					</CheckButton>
-					
-					
-					<!-- Font Size Slider -->
-					<Slider name="$parentFontSize" inherits="WIM_Options_SliderTemplate" minValue="10" maxValue="20" valueStep="1">
-						<Size>
-							<AbsDimension x="140" y="17"/>
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplay" relativePoint="BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x="15" y="150" />
-								</Offset>
-							</Anchor>
-						</Anchors>
-						<Scripts>
-							<OnValueChanged>
-								WIM_Data.fontSize = this:GetValue();
-								WIM_SetAllWindowProps();
-								getglobal(this:GetName().."EditBox"):SetText(this:GetValue());
-								WIM_HistoryFrameMessageListScrollingMessageFrame:SetFont("Fonts\\FRIZQT__.TTF",WIM_Data.fontSize);
-							</OnValueChanged>
-						</Scripts>
-					</Slider>
-					<Slider name="$parentWindowSize" inherits="WIM_Options_SliderTemplate" minValue="25" maxValue="200" valueStep="1">
-						<Size>
-							<AbsDimension x="140" y="17"/>
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentFontSize" relativePoint="BOTTOMLEFT">
-								<Offset>
 									<AbsDimension x="0" y="-35" />
 								</Offset>
 							</Anchor>
-						</Anchors>
-						<Scripts>
-							<OnValueChanged>
-								WIM_Data.windowSize = (this:GetValue() / 100);
-								WIM_SetAllWindowProps();
-								getglobal(this:GetName().."EditBox"):SetText(this:GetValue());
-							</OnValueChanged>
-						</Scripts>
-					</Slider>
-					<Slider name="$parentWindowAlpha" inherits="WIM_Options_SliderTemplate" minValue="10" maxValue="100" valueStep="1">
-						<Size>
-							<AbsDimension x="140" y="17"/>
-						</Size>
-						<Anchors>
-							<Anchor point="TOPLEFT" relativeTo="$parentWindowSize" relativePoint="BOTTOMLEFT">
+							<Anchor point="BOTTOMRIGHT">
 								<Offset>
-									<AbsDimension x="0" y="-35" />
+									<AbsDimension x="-26" y="8" />
 								</Offset>
 							</Anchor>
 						</Anchors>
-						<Scripts>
-							<OnValueChanged>
-								WIM_Data.windowAlpha = (this:GetValue() / 100);
-								WIM_SetAllWindowProps();
-								getglobal(this:GetName().."EditBox"):SetText(this:GetValue());
-							</OnValueChanged>
-						</Scripts>
-					</Slider>
+						<ScrollChild>
+							<Frame name="WIM_OptionsDisplayScrollChild">
+								<Size>
+									<AbsDimension x="194" y="535" />
+								</Size>
+								<Frames>
+									<Frame name="WIM_OptionsDisplayIncomingWisp" inherits="WIM_Options_PickColorTemplate">
+										<Anchors>
+											<Anchor point="TOPLEFT">
+												<Offset>
+													<AbsDimension x="15" y="-5" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_INCOMWHISP">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+									</Frame>
+									<Frame name="WIM_OptionsDisplayOutgoingWisp" inherits="WIM_Options_PickColorTemplate">
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayIncomingWisp" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-3" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_OUTGOMWHISP">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+									</Frame>
+									<Frame name="WIM_OptionsDisplaySystemMessage" inherits="WIM_Options_PickColorTemplate">
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayOutgoingWisp" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-15" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SYSMESS">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+									</Frame>
+									<Frame name="WIM_OptionsDisplayErrorMessage" inherits="WIM_Options_PickColorTemplate">
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplaySystemMessage" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-3" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_ERRORMESS">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+									</Frame>
+									<Frame name="WIM_OptionsDisplayWebAddress" inherits="WIM_Options_PickColorTemplate">
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayErrorMessage" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-15" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_WEBADDRESSLINK">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+									</Frame>
+									<CheckButton name="WIM_OptionsDisplayShowShortcutBar">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayWebAddress" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="-3" y="-20" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWSHORTCUTBAR">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_ShowShortcutBarClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+												GameTooltip:SetText(WIM_L_THISSETLIMIT);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<CheckButton name="WIM_OptionsDisplayShowTimeStamps">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowShortcutBar" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWTIMESTAMPS">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_ShowTimeStampsClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT");
+												GameTooltip:SetText(WIM_L_SHOWTIMESTAMPSTOOLTIP, nil, nil, nil, nil, 1);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<Button name="WIM_OptionsDisplayTimeFormat">
+										<Size>
+											<AbsDimension x="16" y="16" />
+										</Size>
+										<Anchors>
+											<Anchor point="LEFT" relativeTo="WIM_OptionsDisplayShowTimeStampsText" relativePoint="RIGHT">
+												<Offset>
+													<AbsDimension x="6" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Icons\INV_Misc_Gear_01">
+											<TexCoords left="0.08" right="0.92" top="0.08" bottom="0.92" />
+										</NormalTexture>
+										<HighlightTexture file="Interface\Buttons\ButtonHilight-Square" alphaMode="ADD" />
+										<Scripts>
+											<OnClick>
+												PlaySound("igMainMenuOptionCheckBoxOn");
+												WIM_Options_FormatDialog_Open("time");
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT");
+												GameTooltip:SetText(WIM_L_TIMEFORMATTOOLTIP, nil, nil, nil, nil, 1);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</Button>
+									<CheckButton name="WIM_OptionsDisplayShowDate">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowTimeStamps" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWDATE">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_ShowDateClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT");
+												GameTooltip:SetText(WIM_L_SHOWDATETOOLTIP, nil, nil, nil, nil, 1);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<Button name="WIM_OptionsDisplayDateFormat">
+										<Size>
+											<AbsDimension x="16" y="16" />
+										</Size>
+										<Anchors>
+											<Anchor point="LEFT" relativeTo="WIM_OptionsDisplayShowDateText" relativePoint="RIGHT">
+												<Offset>
+													<AbsDimension x="6" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Icons\INV_Misc_Gear_01">
+											<TexCoords left="0.08" right="0.92" top="0.08" bottom="0.92" />
+										</NormalTexture>
+										<HighlightTexture file="Interface\Buttons\ButtonHilight-Square" alphaMode="ADD" />
+										<Scripts>
+											<OnClick>
+												PlaySound("igMainMenuOptionCheckBoxOn");
+												WIM_Options_FormatDialog_Open("date");
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT");
+												GameTooltip:SetText(WIM_L_DATEFORMATTOOLTIP, nil, nil, nil, nil, 1);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</Button>
+									<CheckButton name="WIM_OptionsDisplayShowDateOnlyOld">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowDate" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="25" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_DATEONLYOLD">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_DateOnlyOldClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_TOPRIGHT");
+												GameTooltip:SetText(WIM_L_DATEONLYOLDTOOLTIP, nil, nil, nil, nil, 1);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<CheckButton name="WIM_OptionsDisplayShowCharacterInfo">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowDate" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-25" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_SHOWCHARINFO">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_CharacerInfoClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+												GameTooltip:SetText(WIM_L_CHANGESWILLBEMADE);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<CheckButton name="WIM_OptionsDisplayShowCharacterInfoClassIcon">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowCharacterInfo" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="25" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_CLASSICONS">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_CharacerInfoClassIconClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+												GameTooltip:SetText(WIM_L_CHANGESWILLBEMADENEWMESS);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>					
+									<CheckButton name="WIM_OptionsDisplayShowCharacterInfoClassColor">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowCharacterInfoClassIcon" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_CLASSCOLORS">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_CharacerInfoClassColorClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+												GameTooltip:SetText(WIM_L_CHANGESWILLBEMADENEWMESS);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<CheckButton name="WIM_OptionsDisplayShowCharacterInfoDetails">
+										<Size>
+											<AbsDimension x="25" y="25" />
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowCharacterInfoClassColor" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="0" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<NormalTexture file="Interface\Buttons\UI-CheckBox-Up" />
+										<PushedTexture file="Interface\Buttons\UI-CheckBox-Down" />
+										<HighlightTexture file="Interface\Buttons\UI-CheckBox-Highlight" alphaMode="ADD" />
+										<DisabledCheckedTexture file="Interface\Buttons\UI-CheckBox-Check-Disabled" />
+										<CheckedTexture file="Interface\Buttons\UI-CheckBox-Check" />
+										<Layers>
+											<Layer level="OVERLAY">
+												<FontString name="$parentText" font="Fonts\FRIZQT__.TTF" text="WIM_L_CHARDETAILS">
+													<Anchors>
+														<Anchor point="LEFT">
+															<Offset>
+																<AbsDimension x="30" y="1" />
+															</Offset>
+														</Anchor>
+													</Anchors>
+													<FontHeight>
+														<AbsValue val="12" />
+													</FontHeight>
+													<Color r="1" g="0.8196079" b="0" />
+													<Shadow>
+														<Color r="0" g="0" b="0" />
+														<Offset>
+															<AbsDimension x="1" y="-1" />
+														</Offset>
+													</Shadow>
+												</FontString>
+											</Layer>
+										</Layers>
+										<Scripts>
+											<OnClick>
+												if ( this:GetChecked() ) then
+													PlaySound("igMainMenuOptionCheckBoxOff");
+												else
+													PlaySound("igMainMenuOptionCheckBoxOn");
+												end
+												WIM_Options_CharacerInfoDetailsClicked();
+											</OnClick>
+											<OnEnter>
+												GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+												GameTooltip:SetText(WIM_L_CHANGESWILLBEMADENEWMESS);
+											</OnEnter>
+											<OnLeave>
+												GameTooltip:Hide();
+											</OnLeave>
+										</Scripts>
+									</CheckButton>
+									<Slider name="WIM_OptionsDisplayFontSize" inherits="WIM_Options_SliderTemplate" minValue="10" maxValue="20" valueStep="1">
+										<Size>
+											<AbsDimension x="140" y="17"/>
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayShowCharacterInfoDetails" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="-22" y="-30" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Scripts>
+											<OnValueChanged>
+												WIM_Data.fontSize = this:GetValue();
+												WIM_SetAllWindowProps();
+												getglobal(this:GetName().."EditBox"):SetText(this:GetValue());
+												WIM_HistoryFrameMessageListScrollingMessageFrame:SetFont("Fonts\\FRIZQT__.TTF",WIM_Data.fontSize);
+											</OnValueChanged>
+										</Scripts>
+									</Slider>
+									<Slider name="WIM_OptionsDisplayWindowSize" inherits="WIM_Options_SliderTemplate" minValue="25" maxValue="200" valueStep="1">
+										<Size>
+											<AbsDimension x="140" y="17"/>
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayFontSize" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-35" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Scripts>
+											<OnValueChanged>
+												WIM_Data.windowSize = (this:GetValue() / 100);
+												WIM_SetAllWindowProps();
+												getglobal(this:GetName().."EditBox"):SetText(this:GetValue());
+											</OnValueChanged>
+										</Scripts>
+									</Slider>
+									<Slider name="WIM_OptionsDisplayWindowAlpha" inherits="WIM_Options_SliderTemplate" minValue="10" maxValue="100" valueStep="1">
+										<Size>
+											<AbsDimension x="140" y="17"/>
+										</Size>
+										<Anchors>
+											<Anchor point="TOPLEFT" relativeTo="WIM_OptionsDisplayWindowSize" relativePoint="BOTTOMLEFT">
+												<Offset>
+													<AbsDimension x="0" y="-35" />
+												</Offset>
+											</Anchor>
+										</Anchors>
+										<Scripts>
+											<OnValueChanged>
+												WIM_Data.windowAlpha = (this:GetValue() / 100);
+												WIM_SetAllWindowProps();
+												getglobal(this:GetName().."EditBox"):SetText(this:GetValue());
+											</OnValueChanged>
+										</Scripts>
+									</Slider>
+								</Frames>
+							</Frame>
+						</ScrollChild>
+					</ScrollFrame>
 					<!-- End Size Slider -->
 				</Frames>
 			</Frame>
@@ -4302,6 +4501,7 @@
 				PlaySound("igMainMenuClose");
 				GameTooltip:Hide();
 				WIM_WindowAnchor:Hide();
+				if(WIM_Options_FormatWindow) then WIM_Options_FormatWindow:Hide(); end
 			</OnHide>
 			<OnDragStart>
 				this:StartMoving();

@@ -1,5 +1,13 @@
 WIM_CHANGE_LOG = [[
-Version 1.3.9 (11-16-2026)|cffffffff
+Version 1.3.10 (12-01-2026)|cffffffff
+[+] - Display options scroll, and have "Show date." with "Only previous days."
+[+] - Gear buttons set the timestamp and date format (with a live preview).
+[+] - %h is the hour 01-12 in those formats.
+[+] - Open chats are redone when the timestamp/date options change.
+[+] - After midnight, yesterday's messages in open chats get their date.
+[*] - The history viewer uses the timestamp format.
+
+|rVersion 1.3.9 (11-16-2026)|cffffffff
 [+] - Option to close a chat after SurpriseMe's invite reply (General).
 [+] - New filter action "Close": a whisper you send closes its chat.
 [+] - New filter action "No Popup": shown, but never opens the window.
